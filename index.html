@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f8f7f2'/%3E%3Cg fill='none' stroke='%23224e39' stroke-width='2'%3E%3Ccircle cx='15' cy='15' r='11'/%3E%3Ccircle cx='15' cy='15' r='8'/%3E%3Cpath d='m29 19-6 12'/%3E%3C/g%3E%3C/svg%3E">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f1">
+  <meta name="description" content="같은 취향에서 오늘의 예산을 바꾸며 음식점 추천 순위와 실제 실험 결과를 비교합니다.">
+  <title>식탁의 기준 · 예산을 고려한 음식점 추천</title>
+  <link rel="stylesheet" href="./site/style.css">
+  <script defer src="./site/data.js"></script>
+  <script defer src="./site/menus.js"></script>
+  <script defer src="./site/region-ranking.js"></script>
+  <script defer src="./site/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">본문으로 이동</a>
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a href="#try" class="brand" aria-label="식탁의 기준 첫 화면"><span class="plate" aria-hidden="true"></span>식탁의 기준</a>
+      <nav aria-label="주요 화면"><a href="#try" id="nav-try" aria-current="page">추천 체험</a><a href="#results" id="nav-results">실험 결과</a><a href="#regions" id="nav-regions">내 메뉴 찾기</a></nav>
+    </div>
+  </header>
+  <main class="wrap" id="workspace">
+    <div class="hero">
+      <div class="hero-copy">
+        <p id="hero-context" class="eyebrow">멕시코 음식점 추천 실험</p>
+        <h1 id="hero-title">오늘의 예산으로<br>고르는 다섯 곳</h1>
+        <p id="hero-description">취향이 같아도 예산을 바꾸면<br class="mobile-break"> 어떤 식당이 추천 목록에 남을까요?</p>
+      </div>
+    </div>
+    <noscript><p>추천 조건을 변경하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+    <section id="demo" aria-label="추천 체험" class="layout">
+      <aside class="card controls">
+        <h2>추천 설정</h2>
+        <div class="field">
+          <label for="profile">예시 사용자</label>
+          <select id="profile"></select>
+          <p class="hint" id="profile-note"></p>
+        </div>
+        <fieldset class="field">
+          <legend>오늘의 예산</legend>
+          <div class="segments">
+            <label><input type="radio" name="budget" value="low" checked><span>낮음</span></label>
+            <label><input type="radio" name="budget" value="medium"><span>중간</span></label>
+            <label><input type="radio" name="budget" value="high"><span>높음</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="policy">예산 반영 방식</label>
+          <select id="policy">
+            <option value="B">취향 우선 · 감점 없음</option>
+            <option value="C0.25" selected>약한 감점 · λ=0.25</option>
+            <option value="C0.5">중간 감점 · λ=0.5</option>
+            <option value="C1">강한 감점 · λ=1</option>
+            <option value="D">예산 이내만 보기</option>
+          </select>
+          <p class="hint" id="policy-note"></p>
+        </div>
+        <div class="control-foot"><span class="seed-dot" aria-hidden="true"></span>주 분석의 학습 이력 · 시드 47</div>
+      </aside>
+      <section class="card ranking" aria-labelledby="ranking-title">
+        <div class="panel-head"><div><p class="eyebrow">추천 목록</p><h2 id="ranking-title">오늘의 다섯 곳</h2></div><span id="over-count" class="count"></span></div>
+        <p class="legend" id="comparison-note">순위 변화는 같은 사용자의 취향 우선 목록과 비교합니다.</p>
+        <ol id="places" class="places"></ol>
+        <p class="drop-note" id="dropped"></p>
+        <p class="sr-only" id="demo-status" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+    <section id="experiment" aria-label="실험 결과" class="layout" hidden>
+      <aside class="card controls">
+        <h2>분석 설정</h2>
+        <div class="field"><label for="scope">분석 범위</label><select id="scope">
+          <option value="primary">주 분석 · 75명</option><option value="extended">확장 분석 · 80명</option>
+          <option value="without_el_chivero">El Chivero 제외 · 79명</option>
+          <option value="extended_common75">확장 · 공통 75명</option>
+          <option value="without_el_chivero_common75">El Chivero 제외 · 공통 75명</option>
+        </select><p class="hint" id="scope-note"></p></div>
+        <div class="field"><label for="period">집계 기준</label><select id="period"><option value="mean">세 시드 평균</option><option value="11">시드 11</option><option value="23">시드 23</option><option value="47">시드 47</option></select></div>
+        <a class="detail-link" href="./results/dashboard.html">사용자별 상세 대시보드 <span aria-hidden="true">↗</span></a>
+      </aside>
+      <section class="card result-panel" aria-labelledby="result-title">
+        <div class="panel-head"><div><p class="eyebrow">오프라인 평가</p><h2 id="result-title">여섯 조건의 성과</h2></div><span class="count neutral" id="metric-count"></span></div>
+        <p id="metric-caption" class="legend uci-metric-caption"></p>
+        <table class="results-table uci-metrics-table"><caption class="sr-only">추천 조건별 선호 적합성, 적중률, 예산 초과율</caption><thead><tr><th scope="col">추천 조건</th><th scope="col">NDCG@5</th><th scope="col">HitRate@5</th><th scope="col">예산 초과율@5</th></tr></thead><tbody id="metrics"></tbody></table>
+        <div class="metric-key"><p><strong>NDCG@5</strong> 보류한 음식점 중 평점이 높은 곳을 앞쪽에 추천할수록 큽니다.</p><p><strong>HitRate@5</strong> 보류한 1·2점 음식점이 추천 5곳에 하나라도 든 사용자의 비율입니다. 두 곳이 모두 들어도 한 명으로 셉니다.</p><p><strong>예산 초과율@5</strong> 다섯 곳 중 가격대가 예산을 넘은 비율의 사용자 평균입니다.</p></div>
+        <section class="uci-mlp-comparison" id="uci-mlp-panel" aria-labelledby="uci-mlp-title">
+          <h3 id="uci-mlp-title">코사인과 소형 MLP 비교</h3>
+          <p id="uci-mlp-caption" class="legend"></p>
+          <div class="uci-metric-select"><label for="uci-mlp-metric">비교 지표</label>
+            <select id="uci-mlp-metric"><option value="hit">HitRate@5</option><option value="ndcg">NDCG@5</option><option value="over">예산 초과율@5</option></select>
+          </div>
+          <table class="results-table"><caption id="uci-mlp-table-caption" class="sr-only">예산 정책별 코사인과 MLP 결과</caption>
+            <thead><tr><th scope="col">예산 정책</th><th scope="col">코사인</th><th scope="col">소형 MLP</th></tr></thead><tbody id="uci-mlp-rows"></tbody>
+          </table>
+        </section>
+        <p class="sr-only" id="result-status" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+    <section id="regions-panel" aria-label="내 메뉴 찾기" class="layout" hidden>
+      <aside class="card controls">
+        <h2>지역과 식사 조건</h2>
+        <fieldset class="field">
+          <legend>보기 방식</legend>
+          <div class="segments region-choice">
+            <label><input type="radio" name="region-mode" value="recommend" checked><span>음식점 추천</span></label>
+            <label><input type="radio" name="region-mode" value="search"><span>전체 메뉴 검색</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>지역</legend>
+          <div class="segments region-choice">
+            <label><input type="radio" name="region" value="yeouido" aria-controls="menu-results-list region-yeouido" checked><span>여의도 IFC</span></label>
+            <label><input type="radio" name="region" value="kyunghee" aria-controls="menu-results-list region-kyunghee"><span>경희대 상권</span></label>
+          </div>
+        </fieldset>
+        <form id="menu-filters" novalidate>
+          <div class="field">
+            <label for="menu-budget">1인 예산 (원)</label>
+            <input id="menu-budget" type="text" class="text-input" inputmode="numeric" placeholder="예: 10,000" aria-describedby="menu-budget-help menu-budget-error">
+            <p id="menu-budget-help" class="hint">비워 두면 모든 가격을 봅니다.</p>
+            <p id="menu-budget-error" class="hint input-error" hidden>0원 이상의 정수를 입력해 주세요. 예를 들면 10000 또는 10,000입니다.</p>
+          </div>
+          <fieldset id="menu-policy-field" class="field">
+            <legend>예산 반영 방식</legend>
+            <div class="segments region-choice">
+              <label><input type="radio" name="regional-policy" value="strict" checked><span>예산 이내만</span></label>
+              <label><input type="radio" name="regional-policy" value="flexible"><span>초과도 고려</span></label>
+            </div>
+            <p class="hint" id="regional-policy-help">입력한 예산 안에서 추천합니다.</p>
+          </fieldset>
+          <div class="field">
+            <label for="menu-category" id="menu-category-label">선호 음식 종류</label>
+            <select id="menu-category" aria-describedby="menu-category-help"><option value="">선호 없음</option></select>
+            <p id="menu-category-help" class="hint">선호한 종류를 우선하며 다른 종류도 추천합니다.</p>
+          </div>
+          <div class="field"><label for="menu-query">메뉴·식당 이름</label><input id="menu-query" class="text-input" type="search" placeholder="예: 칼국수"></div>
+          <div class="menu-actions"><button type="submit">결과 보기</button><button type="reset">조건 초기화</button></div>
+        </form>
+        <div class="control-foot"><span class="seed-dot" aria-hidden="true"></span>공개 자료 확인 · 2026년 12월 8일</div>
+      </aside>
+      <div class="region-content">
+      <details class="card region-research">
+        <summary id="region-research-label">여의도 조사 범위와 대표 사례</summary>
+      <article id="region-yeouido" class="card result-panel region-panel" aria-labelledby="yeouido-title">
+        <div class="panel-head"><div><p class="eyebrow">여의도 · KAIST One IFC</p><h2 id="yeouido-title">수업 전후, IFC몰에서 한 끼</h2></div></div>
+        <p class="legend">One IFC와 연결된 IFC몰 스트리트(ST)에서 평일 18시와 토요일 12시에 식사할 수 있는 지점을 공개 영업표로 확인했습니다.</p>
+        <dl class="region-stats">
+          <div><dt>공식 식당 분류</dt><dd>5곳</dd></div><div><dt>두 시간대 식사 후보</dt><dd>4곳</dd></div><div><dt>1인 메뉴 가격 확인</dt><dd>4곳</dd></div>
+        </dl>
+        <h3>스트리트의 식사 메뉴</h3>
+        <p class="legend">공식 식당 분류 5곳 중 호두과자 전문점 1곳을 제외한 네 곳입니다. 아래 메뉴 중 세 가지는 1만 원 이내입니다.</p>
+        <ul class="region-menus" aria-label="스트리트 지점별 메뉴와 가격">
+          <li><div><strong>현선이네 프리미엄 IFC몰점</strong><p>떡볶이 · 1인분</p></div><div><b>6,000원</b><a href="https://place.tossplace.com/seoul/yeouido-station/현선이네-프리미엄/" aria-label="현선이네 지점 메뉴">지점 메뉴</a></div></li>
+          <li><div><strong>삼형제김밥</strong><p>치즈유부김밥 · 한 줄, 포장</p></div><div><b>6,000원</b><a href="https://www.diningcode.com/profile.php?rid=MIDjwzlctTex" aria-label="삼형제김밥 지점 메뉴">지점 메뉴</a></div></li>
+          <li><div><strong>남기분면</strong><p>산라미엔 · 기본 한 그릇, 추가 토핑 별도</p></div><div><b>9,900원</b><a href="https://www.diningcode.com/profile.php?rid=DWnplMOLc4fi" aria-label="남기분면 지점 메뉴">지점 메뉴</a></div></li>
+          <li><div><strong>북촌손만두 여의도IFC몰점</strong><p>북촌피냉면 · 한 그릇</p></div><div><b>11,000원</b><a href="https://www.diningcode.com/profile.php?rid=h06WOhrKaecz" aria-label="북촌손만두 지점 메뉴">지점 메뉴</a></div></li>
+        </ul>
+        <h3>IFC몰 다른 층과 인근 식당의 참고 메뉴</h3>
+        <ul class="region-menus" aria-label="스트리트 밖에서 확인한 메뉴와 가격">
+          <li><div><strong>쉐이크쉑 여의도IFC몰점</strong><p>L1 · 쉑버거 단품</p></div><div><b>9,200원</b><a href="https://www.diningcode.com/profile.php?rid=6b3KaxVJCItr" aria-label="쉐이크쉑 지점 메뉴">지점 메뉴</a></div></li>
+          <li><div><strong>제일제면소 여의도IFC몰점</strong><p>L3 · 바지락 生 칼국수 한 그릇</p></div><div><b>13,000원</b><a href="https://www.diningcode.com/profile.php?rid=zOJqZjFydao6" aria-label="제일제면소 지점 메뉴">지점 메뉴</a></div></li>
+          <li><div><strong>진주집</strong><p>여의도백화점 지하 1층 · 닭칼국수 한 그릇</p><p>국제금융로6길 33 · 공휴일 제외 <a href="https://korean.visitseoul.net/restaurants/%EC%A7%84%EC%A3%BC%EC%A7%91/KOP005413">영업시간</a></p></div><div><b>12,000원</b><a href="https://polle.com/place/32VERr/%EC%A7%84%EC%A3%BC%EC%A7%91" aria-label="진주집 지점 메뉴">지점 메뉴</a></div></li>
+        </ul>
+        <div class="region-links"><a href="https://www.ifcmallseoul.com/kr/tenant/fnb">IFC몰 공식 식당 안내</a><a href="./results/yeouido_class_meals.csv" download>여의도 지점별 조사표 (CSV)</a></div>
+      </article>
+      <article id="region-kyunghee" class="card result-panel region-panel" aria-labelledby="kyunghee-title" hidden>
+        <div class="panel-head"><div><p class="eyebrow">서울 동대문구 · 경희대학교 상권</p><h2 id="kyunghee-title">캠퍼스 앞 점심 메뉴와 가격</h2></div></div>
+        <p class="legend">서울시가 정한 경희대학교 상권 경계 안에서 점포 명부와 음식점 인허가를 대조했습니다. 통상 영업하는 요일 중 하루 이상 11시 30분~14시에 식사가 가능한 곳을 셌습니다.</p>
+        <dl class="region-stats">
+          <div><dt>식사 후보</dt><dd>120곳</dd></div><div><dt>점심 영업 확인</dt><dd>95곳</dd></div><div><dt>영업·가격 확인</dt><dd>84곳</dd></div>
+        </dl>
+        <p class="legend">후보 120곳 중 84곳에서 점심 영업과 식사 가격을 함께 확인했습니다(70.0%). 점심 영업이 확인된 95곳을 기준으로 하면 88.4%입니다. ‘내 메뉴 찾기’에는 이 중 한 사람이 주문할 식사 가격으로 비교할 수 있는 메뉴만 담았습니다.</p>
+        <h3>한 사람이 주문할 수 있는 메뉴 예시</h3>
+        <ul class="region-menus" aria-label="경희대 상권 지점별 메뉴와 가격">
+          <li><div><strong>사나이뚝배기 경희대점</strong><p>된장뚝배기 · 한 그릇</p></div><div><b>6,300원</b><a href="https://www.goodprice.go.kr/bssh/bsshInfo.do?bsshSn=13727" aria-label="사나이뚝배기 공시 메뉴">공시 메뉴</a></div></li>
+          <li><div><strong>경희복국과 생선구이백반</strong><p>돼지김치찌개 백반 · 1인분</p></div><div><b>10,000원</b><a href="https://m.place.naver.com/restaurant/1522323156/menu" aria-label="경희복국과 생선구이백반 지점 메뉴">지점 메뉴</a></div></li>
+          <li><div><strong>교향기 운남쌀국수</strong><p>냄비쌀국수 · 한 그릇</p></div><div><b>11,000원</b><a href="https://m.place.naver.com/restaurant/2029417257/menu" aria-label="교향기 운남쌀국수 지점 메뉴">지점 메뉴</a></div></li>
+        </ul>
+        <div class="region-links"><a href="https://data.seoul.go.kr/dataList/OA-15560/S/1/datasetView.do">서울시 상권 경계</a><a href="./results/kyunghee_lunch_coverage.csv" download>경희대 지점별 조사표 (CSV)</a></div>
+      </article>
+      </details>
+      <section class="card result-panel menu-results" aria-labelledby="menu-result-title">
+        <div class="panel-head"><h2 id="menu-result-title" tabindex="-1">추천 음식점</h2><span id="menu-count" class="count neutral" role="status"></span></div>
+        <p class="legend" id="menu-description"></p>
+        <section id="yeouido-policy-comparison" class="policy-comparison" aria-labelledby="yeouido-policy-heading" hidden>
+          <h3 id="yeouido-policy-heading">여의도 추천 범위와 예산 초과</h3>
+          <p id="coverage-context" class="coverage-context">지금 입력 <strong id="coverage-current-label"></strong></p>
+          <table class="policy-table" aria-describedby="coverage-context coverage-explanation">
+            <caption class="sr-only">같은 조건에서 두 예산 정책의 커버리지와 예산 초과 지점 수</caption>
+            <thead><tr><th scope="col">예산 정책</th><th scope="col">지금 입력한 조건</th><th scope="col">보고서 · 1만 원</th></tr></thead>
+            <tbody id="coverage-summary"></tbody>
+          </table>
+          <p id="coverage-live-status" class="sr-only" role="status" aria-atomic="true"></p>
+          <p class="hint" id="coverage-explanation"></p>
+          <details class="coverage-detail">
+            <summary>보고서의 선호별 추천·초과 횟수</summary>
+            <table class="policy-table">
+              <caption>예산을 넘은 추천 횟수 / 전체 추천 횟수</caption>
+              <thead><tr><th scope="col">선호 음식</th><th scope="col">엄격 정책</th><th scope="col">유연 정책</th></tr></thead>
+              <tbody id="coverage-exposures"></tbody>
+            </table>
+            <p class="hint">같은 지점도 여러 목록에 등장하면 그 횟수만큼 셉니다. <a href="./results/yeouido_policy_coverage.csv" download>보고서 집계표 (CSV)</a></p>
+          </details>
+        </section>
+        <details id="regional-ranking-guide" class="ranking-guide">
+          <summary>추천 순위 기준</summary>
+          <p>예산 이내만 고르면 예산에 맞는 지점 중 선호 종류가 같은 곳이 앞섭니다. 초과도 고려하면 선호가 같은 메뉴에 1점, 다른 메뉴에 0점을 주고 예산 초과액을 예산으로 나눈 값을 뺍니다. 점수가 같으면 낮은 가격, 이어서 상호순으로 정렬합니다.</p>
+          <p>예산을 비우면 가격 상한이 없고 선호를 비우면 낮은 가격순입니다. 지점마다 가장 높은 순위의 메뉴 하나를 표시합니다.</p>
+        </details>
+        <ol id="menu-results-list" class="region-menus" aria-labelledby="menu-result-title"></ol>
+        <p id="menu-empty" class="menu-empty" hidden></p>
+      </section>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>KAIST 디지털금융MBA · 인공지능과 추천시스템</span><span>Medellín &amp; Serna · <a href="https://doi.org/10.24432/C5DP41">UCI 데이터</a> 기반 재분석 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></footer>
+</body>
+</html>
